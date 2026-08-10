@@ -11,7 +11,7 @@ This is the Ukrainian-language counterpart to [blader/humanizer](https://github.
 ## Key files
 
 - `SKILL.md` — the skill itself. Portable YAML frontmatter (`name`, `description`, `license`, `metadata.version`) followed by the numbered pattern list with було/стало examples. **Source of truth.**
-- `README.md` — for humans: installation, usage, both pattern tables, version history.
+- `README.md` — for humans: installation, usage, both pattern tables, version history. Written in English so the repo is legible to people evaluating it from outside the Ukrainian-speaking world; pattern names stay in Ukrainian to match `SKILL.md`. The README is a shop window for the skill, so keep it free of the patterns the skill removes.
 - `references/slovnyk-zamin.md` — optional extended replacement dictionary. The skill must stay usable without it.
 - `references/doslidzhennia.md` — the research the Ukrainian layer is built on. Background, not runtime instructions.
 - `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` — Claude Code plugin manifests.
@@ -23,7 +23,7 @@ This is the Ukrainian-language counterpart to [blader/humanizer](https://github.
 
 - **Patterns:** the skill defines **37 numbered patterns**, `## N.` headings, split into Частина I (1–18, Ukrainian-specific) and Частина II (19–37, universal). If you add, remove, or renumber any, update both README tables, the `PATTERN_COUNT` constant in the validator, and every cross-reference in the same change.
 - **Layer boundary:** keep the Ukrainian-specific patterns first. That ordering is deliberate — it is what the skill is for, and the model should scan for суржик and кальки before it starts trimming rule-of-three.
-- **Version:** `SKILL.md` frontmatter stores the version under `metadata.version`, `README.md` has a "Історія версій" section, and `.claude-plugin/plugin.json` has a `version` field. Bump them together. Keep the skill version under `metadata`; a top-level `version` key is not portable across Agent Skills hosts. (`marketplace.json` intentionally omits a version so `plugin.json` stays the package source of truth.)
+- **Version:** `SKILL.md` frontmatter stores the version under `metadata.version`, `README.md` has a "Version history" section, and `.claude-plugin/plugin.json` has a `version` field. Bump them together. Keep the skill version under `metadata`; a top-level `version` key is not portable across Agent Skills hosts. (`marketplace.json` intentionally omits a version so `plugin.json` stays the package source of truth.)
 - **Compatibility:** keep install and usage language harness-neutral. Claude Code, OpenCode, and Codex are examples, not limits.
 - **Validation:** run `python3 scripts/validate-package.py`, `npx skills add . --list`, and `claude plugin validate .` before publishing.
 - **Non-obvious fixes:** if you change the prompt to handle a tricky failure mode, add a short note to the README version history explaining what was fixed and why.

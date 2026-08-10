@@ -1,71 +1,101 @@
 # humanizer-ukr
 
-Навичка (agent skill), що прибирає ознаки ШІ-тексту з українськомовного письма.
+An agent skill that strips AI writing patterns out of Ukrainian text.
 
-An agent skill that removes signs of AI-generated writing from Ukrainian-language text.
+## Why this isn't just a translation
 
-## Чому окрема навичка
+Point the English [humanizer](https://github.com/blader/humanizer) at Ukrainian prose and it finds almost nothing. It's looking for *delve*, *tapestry*, em dashes, and "not just X, but Y", and none of those are how AI writing fails in Ukrainian.
 
-Англомовний [humanizer](https://github.com/blader/humanizer) шукає `delve`, `tapestry`, em dash і «not just X, but Y». В українській мові маркери інші за природою. Мовні моделі навчені переважно на англійських і російських корпусах, тому україномовний вивід несе **подвійний слід**:
+The failure mode here is different in kind. Models are trained mostly on English and Russian, so Ukrainian output comes out carrying two foreign layers at once:
 
-- синтаксичні кальки з англійської (жорсткий SVO, надлишкові присвійні займенники, аналітичні ступені порівняння, Title Case у заголовках);
-- лексичні кальки й суржик з російської («на протязі», «приймати участь», «існуючий», «по питанню»);
-- канцелярський регістр радянського діловодства («слід зазначити, що», «даний», «здійснювати»).
+- **English syntax underneath.** Rigid subject-verb-object order, possessive pronouns in every slot where Ukrainian drops them, analytic comparatives (`більш ефективний` where a person writes `ефективніший`), Title Case headings that Ukrainian orthography doesn't even have.
+- **Russian vocabulary on top.** `на протязі`, `приймати участь`, `існуючий`, `по питанню`.
+- **Soviet clerical register that nobody asked for.** `слід зазначити, що`, `даний`, `здійснювати`. Models reach for it even when you asked for a casual tone.
 
-Текст може бути граматично бездоганним і все одно миттєво впізнаватися носієм як машинний. Тому навичка працює у два шари.
+A paragraph can be grammatically flawless and still get clocked as machine-written by a native speaker inside one sentence. Grammar checkers won't catch any of this, because none of it is a grammar error.
 
-## Два шари перевірки
+## Two layers
 
-| Шар | Що ловить |
+| Layer | What it catches |
 |---|---|
-| **Частина I — українськоспецифічний** (§1–18) | суржик, кальки, активні дієприкметники, канцелярит, розщеплений присудок, хибне керування, кличний відмінок, українська пунктуація, невидимі Unicode-символи, регістр |
-| **Частина II — універсальний структурний** (§19–37) | роздування значущості, рекламний тон, правило трьох, заперечні паралелізми, слова-маркери, хибні діапазони, емодзі, артефакти чат-бота |
+| **Part I, Ukrainian-specific** (1-18) | суржик, calques from Russian and English, активні дієприкметники, канцелярит, розщеплений присудок, prepositional government, кличний відмінок, Ukrainian punctuation, invisible Unicode, register drift |
+| **Part II, universal** (19-37) | significance inflation, promotional tone, rule of three, negative parallelisms, marker vocabulary, false ranges, emoji, chatbot artifacts |
 
-## Установлення
+Part I is the reason this repo exists and it runs first, so the model hunts for суржик and кальки before it starts trimming rule-of-three. Part II is adapted from Wikipedia's "Signs of AI writing" and re-exampled in Ukrainian rather than translated.
 
-**Claude Code (локально):**
+## Three rules that run backwards
+
+Porting the English skill directly would damage correct Ukrainian. These cases are inverted on purpose:
+
+**Тире stays.** The English skill bans em dashes as one of the most reliable AI tells. In Ukrainian, `Київ — столиця України` is mandatory grammar, and ranges like `2020–2024` are standard typography. The skill removes decorative dashes and protects grammatical ones.
+
+**Straight quotes are the tell, not curly ones.** English guidance converts `“…”` to `"…"`. Ukrainian norm is «ялинки», so the rule points the other way.
+
+**Forms on -но/-то are native.** `Документ підписано` looks like a passive to a rule written for English and is nothing of the sort. It's ordinary Ukrainian, and a careless pass will "fix" it into a Russian-style passive.
+
+Over-correction is this skill's main failure mode, which is why a whole section is devoted to what to leave alone.
+
+## Install
+
+Clone straight into your skills directory:
 
 ```bash
 git clone https://github.com/asaulyuk/humanizer-ukr ~/.claude/skills/humanizer-ukr
 ```
 
-**Як плагін Claude Code:**
+As a Claude Code plugin:
 
 ```bash
 /plugin marketplace add asaulyuk/humanizer-ukr
 ```
 
-**Skills CLI:**
+Via the Skills CLI:
 
 ```bash
 npx skills add asaulyuk/humanizer-ukr --global
 ```
 
-**Вручну:** скопіюйте `SKILL.md` (і за бажанням теку `references/`) до каталогу навичок вашого агента.
+Or copy `SKILL.md` into whatever skills directory your agent reads. The `references/` folder is optional.
 
-## Використання
+## Use
 
 ```
 Очисти цей текст від ознак ШІ: [текст]
 ```
 
-```
-/humanizer-ukr шлях/до/файлу.md
-```
-
-Із калібруванням голосу:
+Point it at a file and it rewrites in place:
 
 ```
-Прибери ознаки ШІ. Ось зразок мого письма для збереження голосу: [зразок]
+/humanizer-ukr path/to/file.md
 ```
 
-Навичка також викликається англійською: «humanize this Ukrainian text».
+Give it a sample of your own writing and it matches your habits instead of imposing a house style:
 
-## Перелік ознак
+```
+Прибери ознаки ШІ. Ось зразок мого письма: [зразок]
+```
 
-### Частина I. Українськоспецифічні
+English prompts work too. "Humanize this Ukrainian text" triggers it fine.
 
-| № | Ознака |
+## What it won't touch
+
+Plenty of correct Ukrainian looks suspicious to a rule written for English. The skill is told to leave these alone:
+
+- Impersonal forms on **-но/-то** (`ухвалено`, `зроблено`). Native, not calqued.
+- **Тире between subject and predicate.** Required by the rules of orthography.
+- **Ranges without spaces** (`2020–2024`). Standard typography.
+- **Галицький, закарпатський, and diaspora variants.** Regional norms, not mistakes to be flattened into Kyiv standard.
+- **Vocabulary that reads as archaic** (`позаяк`, `наразі`, `відтак`, `либонь`). Living language.
+- **Deliberate суржик** in dialogue, humour, or quoted speech. That's a device.
+- **Anglicisms in technical writing** (`деплой`, `мердж`, `пайплайн`). Often the only working term in the field.
+
+There's also a hard rule against invention: no fact, name, number, date, or citation may appear in the rewrite that wasn't in the source. Swapping a vague claim for a specific one is a defect, not an improvement, if the specific came from nowhere.
+
+## Patterns
+
+### Part I, Ukrainian-specific
+
+| № | Pattern |
 |---|---|
 | 1 | Русизми й суржикова лексика |
 | 2 | Кальковані звороти й фразеологія |
@@ -86,9 +116,9 @@ npx skills add asaulyuk/humanizer-ukr --global
 | 17 | Числа, дати, одиниці |
 | 18 | Непослідовні англіцизми |
 
-### Частина II. Універсальні
+### Part II, universal
 
-| № | Ознака |
+| № | Pattern |
 |---|---|
 | 19 | Роздування значущості й спадку |
 | 20 | Рекламний тон |
@@ -110,36 +140,23 @@ npx skills add asaulyuk/humanizer-ukr --global
 | 36 | Анонси, риторичні зачини й фальшива відвертість |
 | 37 | Афористичні формули |
 
-## Чого навичка не робить
+Pattern names stay in Ukrainian because that's the language the skill file is written in, and renaming them here would just create two vocabularies for the same list.
 
-Розділ «Що не чіпати» у `SKILL.md` захищає те, що виглядає підозріло, але є нормою:
+## Repo layout
 
-- безособові форми на **-но / -то** («ухвалено», «зроблено») — питомі українські, а не пасив;
-- **тире між підметом і присудком** — обов'язкове за правилами, а не англійський em dash;
-- **тире в діапазонах** без пробілів (2020–2024);
-- **галицький, закарпатський, діаспорний варіант** — регіональна норма;
-- **питома лексика**, що здається архаїчною (позаяк, наразі, відтак, либонь);
-- **свідомий суржик** у прямій мові й гуморі;
-- **англіцизми в технічних текстах** («деплой», «мердж», «пайплайн»).
+- `SKILL.md` is the skill and the source of truth. Everything else is packaging.
+- `references/slovnyk-zamin.md` is an extended replacement dictionary, read when present. The skill works without it.
+- `references/doslidzhennia.md` is the research Part I was built from.
+- `scripts/validate-package.py` checks metadata sync and pattern numbering. It also runs pattern 14 against this repo's own prose and fails the build on invisible Unicode or Latin/Cyrillic homoglyphs, which caught two homoglyphs in the first draft of `SKILL.md`.
 
-Правило про невигадування діє жорстко: у переписаному тексті не може з'явитися жоден факт, ім'я, число, дата чи цитата, яких не було в джерелі.
+## Version history
 
-## Файли
+- **1.0.0**: first release. 37 patterns across two layers, 18 Ukrainian-specific and 19 universal. Protected-forms section covering -но/-то, regional variants, and deliberate суржик. Replacement dictionary and research notes under `references/`.
 
-- `SKILL.md` — сама навичка. Джерело істини.
-- `references/slovnyk-zamin.md` — розширений словник замін (необов'язковий).
-- `references/doslidzhennia.md` — дослідження ознак ШІ-тексту в українській мові, на якому побудовано Частину I.
-- `.claude-plugin/` — маніфести плагіна Claude Code.
-- `scripts/validate-package.py` — перевірка узгодженості пакета.
+## Credits
 
-## Історія версій
+The universal layer and the package layout come from [blader/humanizer](https://github.com/blader/humanizer) by Siqi Chen, MIT licensed. Part II ultimately traces back to [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup.
 
-- **1.0.0** — перший випуск. 37 ознак у двох шарах: 18 українськоспецифічних і 19 універсальних. Розділ «Що не чіпати» з українськими хибними спрацюваннями. Словник замін і дослідницька база в `references/`.
+The Ukrainian layer is built on the research in `references/doslidzhennia.md` plus standard sources on культура мови. Ministry of Digital Transformation glossary term for what this cleans up: **ШІ-слоп**.
 
-## Джерела й ліцензія
-
-Універсальний шар адаптовано з [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup) та з навички [blader/humanizer](https://github.com/blader/humanizer) (MIT).
-
-Українськоспецифічний шар побудовано на дослідженні в `references/doslidzhennia.md` і нормативних джерелах з культури мови.
-
-MIT. Див. `LICENSE`.
+MIT. See `LICENSE`.
