@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "humanizer-ukr",
+  "description": "Прибирає ознаки ШІ-тексту з українськомовного письма. Removes signs of AI-generated writing from Ukrainian text: суржик, кальки з російської та англійської, канцелярит, активні дієприкметники, плюс універсальний структурний шар.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Marko Asaulyuk",
+    "url": "https://github.com/asaulyuk"
+  },
+  "homepage": "https://github.com/asaulyuk/humanizer-ukr",
+  "repository": "https://github.com/asaulyuk/humanizer-ukr",
+  "license": "MIT",
+  "keywords": [
+    "ukrainian",
+    "українська",
+    "writing",
+    "editing",
+    "ai-detection",
+    "humanize",
+    "surzhyk",
+    "prose",
+    "style"
+  ]
+}

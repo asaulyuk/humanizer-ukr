@@ -1,0 +1,28 @@
+{
+  "name": "humanizer-ukr",
+  "owner": {
+    "name": "Marko Asaulyuk",
+    "url": "https://github.com/asaulyuk"
+  },
+  "metadata": {
+    "description": "The humanizer-ukr skill, installable as a Claude Code plugin."
+  },
+  "plugins": [
+    {
+      "name": "humanizer-ukr",
+      "source": "./",
+      "description": "Прибирає ознаки ШІ-тексту з українськомовного письма: суржик, кальки, канцелярит, активні дієприкметники, українська пунктуація, плюс універсальний структурний шар.",
+      "license": "MIT",
+      "keywords": [
+        "ukrainian",
+        "writing",
+        "editing",
+        "ai-detection",
+        "humanize",
+        "surzhyk",
+        "prose",
+        "style"
+      ]
+    }
+  ]
+}

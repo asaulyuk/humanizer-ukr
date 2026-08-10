@@ -1,0 +1,4 @@
+interface:
+  display_name: "Humanizer UKR"
+  short_description: "Прибирає ознаки ШІ з українського тексту"
+  default_prompt: "Використай $humanizer-ukr, щоб очистити цей текст від ознак ШІ, зберігши зміст і факти."
